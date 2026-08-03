@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16262E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rouky">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Rouky · Cap sur les fjords</title>
+<style>
+:root{
+  --encre:#16262E; --falun:#8E3B2E; --lichen:#6E7D5E; --brume:#A9B4B8;
+  --papier:#FBFAF6; --sable:#F1ECE3; --or:#B8892B;
+  --serif:Georgia,"Times New Roman",serif;
+  --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--papier);color:var(--encre);
+  font-family:var(--ui);font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+body{padding-bottom:calc(62px + var(--safe-b))}
+
+/* ---------- en-tête ---------- */
+header{position:sticky;top:0;z-index:50;background:var(--encre);color:var(--papier);
+  padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:12px}
+header .back{background:none;border:0;color:var(--papier);font-size:26px;line-height:1;
+  padding:0 6px 0 0;cursor:pointer;opacity:.85}
+header h1{font-family:var(--serif);font-weight:400;font-size:18px;margin:0;flex:1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brume);
+  margin-top:1px}
+
+/* ---------- conteneur ---------- */
+main{padding:14px 14px 26px;max-width:760px;margin:0 auto}
+.view{display:none}
+.view.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- blocs ---------- */
+.card{background:#fff;border:1px solid #E7E1D6;border-radius:12px;padding:14px;margin-bottom:12px}
+.card.flat{background:var(--sable);border-color:transparent}
+.card h3{font-family:var(--serif);font-weight:400;font-size:18px;margin:0 0 6px}
+.lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--falun);
+  font-weight:600;margin-bottom:6px}
+.muted{color:#5b6a70;font-size:14px}
+.serif{font-family:var(--serif)}
+.big{font-family:var(--serif);font-size:26px;line-height:1.15;margin:2px 0 8px}
+.hr{height:1px;background:#E7E1D6;margin:14px 0}
+
+/* ---------- jour ---------- */
+.dayhead{background:var(--encre);color:var(--papier);border-radius:12px;padding:16px;margin-bottom:12px}
+.dayhead .n{font-family:var(--serif);font-size:34px;line-height:1;color:var(--or)}
+.dayhead h2{font-family:var(--serif);font-weight:400;font-size:22px;margin:6px 0 4px}
+.dayhead .et{font-size:13px;color:var(--brume)}
+.dayhead .ac{font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.45;
+  margin-top:10px;color:#DDE3E0}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#E7E1D6;
+  border:1px solid #E7E1D6;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.kpi div{background:#fff;padding:9px 8px;text-align:center}
+.kpi .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7d8a90}
+.kpi .v{font-weight:700;font-size:15px;margin-top:2px}
+
+/* ---------- roadbook ---------- */
+.rb{list-style:none;padding:0;margin:0}
+.rb li{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:10px 0;
+  border-top:1px solid #EFE9DE}
+.rb li:first-child{border-top:0}
+.rb .h{font-weight:700;font-size:13px;color:var(--falun);font-variant-numeric:tabular-nums}
+.rb .km{font-size:10px;color:#9aa5aa;display:block;font-weight:400}
+.rb .t{font-size:14.5px;line-height:1.45}
+.rb li.hl .t{font-weight:600}
+.rb li.hl{background:#FBF4F1;margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:8px}
+
+/* ---------- bivouacs ---------- */
+.biv{border:1px solid #E7E1D6;border-radius:10px;padding:11px 12px;margin-bottom:8px;background:#fff}
+.biv.r{border-color:var(--falun);border-width:1.5px}
+.biv .t{font-weight:600;font-size:15px}
+.biv .p{float:right;font-size:12px;color:var(--falun);font-weight:600}
+.biv .d{font-size:13.5px;color:#4c5a60;margin-top:4px;line-height:1.45}
+.pill{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--falun);color:#fff;border-radius:20px;padding:2px 8px;margin-left:6px;font-weight:600}
+
+/* ---------- listes / navigation ---------- */
+.rows{border:1px solid #E7E1D6;border-radius:12px;overflow:hidden;background:#fff}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid #EFE9DE;
+  cursor:pointer;text-decoration:none;color:inherit}
+.row:first-child{border-top:0}
+.row:active{background:var(--sable)}
+.row .num{font-family:var(--serif);font-size:19px;color:var(--falun);width:32px;flex:0 0 32px;text-align:center}
+.row .main{flex:1;min-width:0}
+.row .t{font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:12.5px;color:#7d8a90;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .r{font-size:12px;color:#9aa5aa;text-align:right;flex:0 0 auto}
+.row.now{background:#FBF4F1}
+.row.now .num{color:#fff;background:var(--falun);border-radius:50%;line-height:32px;height:32px}
+.row.past{opacity:.5}
+
+/* ---------- cases à cocher ---------- */
+.ck{display:flex;align-items:flex-start;gap:12px;padding:11px 14px;border-top:1px solid #EFE9DE;cursor:pointer}
+.ck:first-child{border-top:0}
+.ck input{appearance:none;width:22px;height:22px;flex:0 0 22px;border:1.5px solid var(--brume);
+  border-radius:6px;margin:0;position:relative;background:#fff}
+.ck input:checked{background:var(--lichen);border-color:var(--lichen)}
+.ck input:checked::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;
+  border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.ck span{font-size:15px;line-height:1.4}
+.ck input:checked+span{text-decoration:line-through;color:#9aa5aa}
+
+/* ---------- boutons / champs ---------- */
+.btn{display:block;width:100%;padding:13px;border-radius:10px;border:1px solid var(--falun);
+  background:#fff;color:var(--falun);font-size:15px;font-weight:600;cursor:pointer;
+  font-family:var(--ui);margin-top:8px}
+.btn.solid{background:var(--falun);color:#fff}
+.btn.ghost{border-color:var(--brume);color:#5b6a70}
+input[type=text],input[type=number],textarea,select{width:100%;padding:11px;border:1px solid #E0D9CC;
+  border-radius:9px;font-size:16px;font-family:var(--ui);background:#fff;color:var(--encre)}
+textarea{min-height:90px;resize:vertical;line-height:1.5}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+.chip{flex:0 0 auto;padding:7px 13px;border-radius:20px;border:1px solid #E0D9CC;background:#fff;
+  font-size:13.5px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--encre);color:#fff;border-color:var(--encre)}
+
+/* ---------- SOS ---------- */
+.sos{display:block;background:var(--falun);color:#fff;border-radius:12px;padding:16px;
+  margin-bottom:10px;text-decoration:none}
+.sos .n{font-family:var(--serif);font-size:34px;line-height:1}
+.sos .t{font-weight:700;font-size:15px;margin-top:2px}
+.sos .d{font-size:13px;line-height:1.45;margin-top:6px;color:#F4DED8}
+.sos.alt{background:var(--encre)}
+.sos.alt .d{color:#C3CCCF}
+
+/* ---------- tableau simple ---------- */
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:9px 6px 9px 0;border-bottom:1px solid #EFE9DE;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+tr.tot td{border-top:2px solid var(--encre);border-bottom:0;font-weight:700;padding-top:11px}
+
+/* ---------- barre d'onglets ---------- */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:60;background:rgba(251,250,246,.96);
+  backdrop-filter:blur(12px);border-top:1px solid #E2DCD0;
+  display:flex;padding-bottom:var(--safe-b)}
+nav a{flex:1;text-align:center;padding:8px 2px 7px;text-decoration:none;color:#8a9498;font-size:10.5px;
+  letter-spacing:.02em}
+nav a .i{display:block;font-size:20px;line-height:1.15;margin-bottom:1px}
+nav a.on{color:var(--falun);font-weight:700}
+
+.center{text-align:center}
+.sp{height:8px}
+@media (prefers-color-scheme:dark){
+  :root{--papier:#141B1E;--sable:#1E282C;--encre:#EDE7DC}
+  body{background:#141B1E;color:#EDE7DC}
+  header{background:#0C1214}
+  .card,.rows,.biv,.kpi div,input,textarea,select,.chip{background:#1B2428;border-color:#2C383D}
+  .row{border-color:#2C383D}.rb li{border-color:#2C383D}.ck{border-color:#2C383D}
+  .hr{background:#2C383D}
+  .dayhead{background:#0C1214}
+  nav{background:rgba(20,27,30,.96);border-color:#2C383D}
+  .row.now,.rb li.hl{background:#26191A}
+  .muted,.biv .d{color:#9FAAB0}
+  .chip.on{background:#EDE7DC;color:#141B1E}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="back" id="back" style="display:none" aria-label="Retour">‹</button>
+  <div style="flex:1;min-width:0">
+    <div class="sub" id="hsub">Cap sur les fjords</div>
+    <h1 id="htitle">Rouky</h1>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<nav>
+  <a href="#/today" data-tab="today"><span class="i">◉</span>Aujourd'hui</a>
+  <a href="#/days"  data-tab="days"><span class="i">≡</span>Étapes</a>
+  <a href="#/food"  data-tab="food"><span class="i">◍</span>Cuisine</a>
+  <a href="#/tools" data-tab="tools"><span class="i">✧</span>Outils</a>
+  <a href="#/sos"   data-tab="sos"><span class="i">✚</span>SOS</a>
+</nav>
+
+<script src="data.js"></script>
+<script>
+/* ══════════ stockage tolérant ══════════ */
+const mem={};
+const S={
+  get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}
+           catch(e){return k in mem?mem[k]:d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}
+};
+
+/* ══════════ utilitaires ══════════ */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=n=>n.toLocaleString('fr-FR')+' €';
+
+function jourActuel(){
+  const d0=new Date(TRIP.depart+'T00:00:00');
+  const now=new Date(); now.setHours(0,0,0,0);
+  const diff=Math.floor((now-d0)/86400000)+1;
+  return {i:diff, avant:diff<1, apres:diff>20, n:Math.min(20,Math.max(1,diff))};
+}
+
+/* ══════════ vues ══════════ */
+function vToday(){
+  const c=jourActuel();
+  let intro='';
+  if(c.avant){
+    const j=1-c.i;
+    intro=`<div class="card flat center"><div class="lab">Départ le 4 août 2026</div>
+      <div class="big" style="font-size:40px;margin:6px 0">J − ${j}</div>
+      <div class="muted">${j>1?'jours avant le départ':'jour avant le départ'}</div></div>`;
+  } else if(c.apres){
+    intro=`<div class="card flat center"><div class="lab">Voyage terminé</div>
+      <div class="big">${TRIP.km.toLocaleString('fr-FR')} km</div>
+      <div class="muted">Six pays, huit ferries, vingt jours.</div></div>`;
+  }
+  return intro + vJour(JOURS[c.n-1], true);
+}
+
+function vJour(j,auj){
+  const c=jourActuel();
+  const est=auj||c.n===j.n;
+  const road=j.road.map(r=>`<li class="${r[3]?'hl':''}">
+      <div><span class="h">${esc(r[0])}</span><span class="km">${r[1]===''||r[1]==='—'?'':r[1]+' km'}</span></div>
+      <div class="t">${esc(r[2])}</div></li>`).join('');
+  const biv=j.bivouacs.length? j.bivouacs.map(b=>`<div class="biv ${b.r?'r':''}">
+      <span class="p">${esc(b.p)}</span><div class="t">${esc(b.t)}${b.r?'<span class="pill">retenu</span>':''}</div>
+      <div class="d">${esc(b.d)}</div></div>`).join('') : '<div class="muted">Pas de bivouac : retour à la maison.</div>';
+  const rando=j.rando?`<div class="card"><div class="lab">La marche du jour</div>
+      <h3>${esc(j.rando.t)}</h3>
+      <div class="muted" style="margin-bottom:6px">${esc(j.rando.n)} · ${esc(j.rando.d)} · ${esc(j.rando.dp)} · ${esc(j.rando.h)}</div>
+      <div style="font-size:14.5px">${esc(j.rando.txt)}</div></div>`:'';
+  const note=S.get('note'+j.n,'');
+  return `
+  <div class="dayhead">
+    <div class="n">${j.n<10?'0':''}${j.n}</div>
+    <h2>${esc(j.titre)}</h2>
+    <div class="et">${esc(j.jour)} · ${esc(j.etape)} · ${esc(j.pays)}</div>
+    <div class="ac">${esc(j.accroche)}</div>
+  </div>
+  <div class="kpi">
+    <div><div class="k">Distance</div><div class="v">${j.km} km</div></div>
+    <div><div class="k">Conduite</div><div class="v">${esc(j.conduite)}</div></div>
+    <div><div class="k">Budget</div><div class="v">${j.budget} €</div></div>
+    <div><div class="k">Fatigue</div><div class="v">${j.fatigue} / 5</div></div>
+    <div><div class="k">Lever</div><div class="v">${esc(j.lever)}</div></div>
+    <div><div class="k">Coucher</div><div class="v">${esc(j.coucher)}</div></div>
+  </div>
+  ${j.note?`<div class="card flat"><div class="lab">À ne pas oublier</div>
+     <div style="font-size:14.5px">${esc(j.note)}</div></div>`:''}
+  <div class="card"><div class="lab">Le fil de la journée</div><ul class="rb">${road}</ul></div>
+  ${rando}
+  <div class="card"><div class="lab">Où dormir</div>${biv}</div>
+  <div class="card"><div class="lab">Plan B</div><div style="font-size:14.5px">${esc(j.planB)}</div></div>
+  <div class="card"><div class="lab">Mes notes du ${j.n===20?'dernier ':''}jour ${j.n}</div>
+    <textarea id="nt" placeholder="Ce qu'on a vu, mangé, trouvé…">${esc(note)}</textarea>
+    <button class="btn ghost" onclick="S.set('note${j.n}',$('#nt').value);this.textContent='Enregistré ✓';
+      setTimeout(()=>this.textContent='Enregistrer la note',1600)">Enregistrer la note</button></div>
+  ${est?'':`<div class="sp"></div>`}`;
+}
+
+function vDays(){
+  const c=jourActuel();
+  const rows=JOURS.map(j=>{
+    const cls=j.n===c.n&&!c.avant&&!c.apres?'now':(c.i>j.n?'past':'');
+    return `<a class="row ${cls}" href="#/day/${j.n}">
+      <div class="num">${j.n}</div>
+      <div class="main"><div class="t">${esc(j.titre)}</div>
+        <div class="s">${esc(j.jour)} · ${esc(j.etape)}</div></div>
+      <div class="r">${j.km} km<br><span style="font-size:11px">${esc(j.conduite)}</span></div></a>`}).join('');
+  return `<div class="card flat">
+      <div class="lab">Le voyage</div>
+      <div style="font-size:14.5px">${TRIP.km.toLocaleString('fr-FR')} km · ${TRIP.heures} h de conduite ·
+      ${TRIP.pays} pays · ${TRIP.ferries} ferries · 20 jours</div></div>
+    <div class="rows">${rows}</div>`;
+}
+
+function vFood(){
+  const f=S.get('foodFilter','Tout');
+  const cats=['Tout','Petit-déjeuner','Déjeuner froid','Un feu','Deux feux','Poisson','Sucré','Rapide'];
+  const chips=cats.map(c=>`<div class="chip ${c===f?'on':''}" onclick="S.set('foodFilter','${c}');render(true)">${c}</div>`).join('');
+  let list=RECETTES;
+  if(f==='Rapide') list=RECETTES.filter(r=>r.min<=15);
+  else if(f!=='Tout') list=RECETTES.filter(r=>r.cat===f);
+  const rows=list.map(r=>`<a class="row" href="#/recipe/${r.n}">
+      <div class="num">${r.n}</div>
+      <div class="main"><div class="t">${esc(r.t)}</div>
+        <div class="s">${r.min} min · ${r.feux} feu${r.feux>1?'x':''} · ${r.cout} € · ${esc(r.pays)}</div></div>
+      <div class="r">›</div></a>`).join('');
+  return `<div class="chips">${chips}</div><div class="rows">${rows}</div>
+    <div class="card flat" style="margin-top:12px"><div class="lab">Toutes sans viande</div>
+    <div style="font-size:14px">Poisson, œufs et laitages : les trois piliers de la cuisine nordique.
+    Vingt-deux recettes sur trente ne demandent qu'un seul feu.</div></div>`;
+}
+
+function vRecipe(n){
+  const r=RECETTES.find(x=>x.n===n); if(!r)return vFood();
+  return `<div class="card">
+    <div class="lab">${esc(r.cat)} · ${esc(r.pays)}</div>
+    <div class="big">${esc(r.t)}</div>
+    <div class="kpi" style="margin:10px 0">
+      <div><div class="k">Temps</div><div class="v">${r.min} min</div></div>
+      <div><div class="k">Feux</div><div class="v">${r.feux}</div></div>
+      <div><div class="k">Coût</div><div class="v">${r.cout} €</div></div></div>
+    <div class="lab">Ingrédients</div>
+    <div style="font-size:14.5px;margin-bottom:12px">${esc(r.ing)}</div>
+    <div class="lab">Méthode</div>
+    <div style="font-size:15px;line-height:1.55">${esc(r.m)}</div>
+    <div class="hr"></div>
+    <div style="font-family:var(--serif);font-style:italic;font-size:14.5px;color:var(--falun)">${esc(r.tip)}</div>
+  </div>`;
+}
+
+function vTools(){
+  return `<div class="rows">
+    <a class="row" href="#/list/van"><div class="num">☑</div><div class="main"><div class="t">Checklist du van</div>
+      <div class="s">Véhicule, eau, électricité, cuisine, couchage</div></div><div class="r">›</div></a>
+    <a class="row" href="#/list/vetements"><div class="num">☑</div><div class="main"><div class="t">Checklist vêtements</div>
+      <div class="s">Trois couches, chaussures, sac de cabine</div></div><div class="r">›</div></a>
+    <a class="row" href="#/list/depart"><div class="num">☑</div><div class="main"><div class="t">Avant de partir</div>
+      <div class="s">De six mois avant à la veille</div></div><div class="r">›</div></a>
+    <a class="row" href="#/list/retour"><div class="num">☑</div><div class="main"><div class="t">À l'arrivée</div>
+      <div class="s">Les gestes du soir même</div></div><div class="r">›</div></a>
+    <a class="row" href="#/budget"><div class="num">€</div><div class="main"><div class="t">Budget</div>
+      <div class="s">Prévu, dépensé, écart jour par jour</div></div><div class="r">›</div></a>
+    <a class="row" href="#/lex"><div class="num">Aa</div><div class="main"><div class="t">Lexique</div>
+      <div class="s">Norvégien, suédois, danois</div></div><div class="r">›</div></a>
+    <a class="row" href="#/noms"><div class="num">◎</div><div class="main"><div class="t">Noms de lieux</div>
+      <div class="s">Ce que disent vraiment les cartes</div></div><div class="r">›</div></a>
+  </div>`;
+}
+
+function vList(key){
+  const L=LISTES[key]; if(!L)return vTools();
+  const st=S.get('ck_'+key,{});
+  let done=0,total=0;
+  const html=L.sections.map((sec,si)=>{
+    const items=sec[1].map((it,ii)=>{
+      const id=si+'-'+ii; total++; const ch=!!st[id]; if(ch)done++;
+      return `<label class="ck"><input type="checkbox" ${ch?'checked':''}
+        onchange="tick('${key}','${id}',this.checked)"><span>${esc(it)}</span></label>`}).join('');
+    return `<div class="lab" style="margin:16px 0 6px">${esc(sec[0])}</div>
+            <div class="rows">${items}</div>`}).join('');
+  const pct=total?Math.round(done/total*100):0;
+  return `<div class="card flat">
+      <div class="lab">${esc(L.titre)}</div>
+      <div style="font-size:15px"><b>${done} / ${total}</b> — ${pct} %</div>
+      <div style="height:6px;background:#E2DCD0;border-radius:4px;margin-top:8px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:var(--lichen)"></div></div>
+    </div>${html}
+    <button class="btn ghost" style="margin-top:16px" onclick="if(confirm('Tout décocher ?')){S.set('ck_${key}',{});render()}">Tout décocher</button>`;
+}
+function tick(k,id,v){const st=S.get('ck_'+k,{});st[id]=v;S.set('ck_'+k,st);render(true)}
+
+function vBudget(){
+  const prev=BUDGET.reduce((a,b)=>a+b.m,0);
+  const dep=S.get('dep',{});
+  const tot=Object.values(dep).reduce((a,b)=>a+(+b||0),0);
+  const jours=JOURS.map(j=>{
+    const v=dep[j.n]||'';
+    return `<tr><td style="width:34px">${j.n}</td>
+      <td>${esc(j.etape.split('·').pop().trim())}<div class="muted" style="font-size:11.5px">prévu ${j.budget} €</div></td>
+      <td class="n" style="width:96px"><input type="number" inputmode="decimal" value="${v}" placeholder="—"
+        style="text-align:right;padding:7px" onchange="setDep(${j.n},this.value)"></td></tr>`}).join('');
+  const postes=BUDGET.map(b=>`<tr><td>${esc(b.p)}</td><td class="n">${eur(b.m)}</td></tr>`).join('');
+  const ecart=tot-JOURS.reduce((a,j)=>a+j.budget,0);
+  return `<div class="card flat">
+      <div class="lab">Prévisionnel — deux personnes</div>
+      <div class="big" style="margin:2px 0 4px">${eur(prev)}</div>
+      <div class="muted">117 € par personne et par jour, tout compris</div></div>
+    <div class="card"><div class="lab">Par poste</div><table>${postes}
+      <tr class="tot"><td>Total</td><td class="n">${eur(prev)}</td></tr></table></div>
+    <div class="card"><div class="lab">Dépensé, jour par jour</div>
+      <table>${jours}
+      <tr class="tot"><td colspan="2">Total saisi</td><td class="n">${eur(tot)}</td></tr></table>
+      ${tot?`<div class="muted" style="margin-top:10px">Écart cumulé sur les journées :
+        <b style="color:${ecart>0?'var(--falun)':'var(--lichen)'}">${ecart>0?'+':''}${eur(ecart)}</b></div>`:''}
+    </div>
+    <div class="card flat"><div class="lab">Les quatre leviers</div>
+      <div style="font-size:14px;line-height:1.6">
+      <b>1.</b> Chaque déjeuner au van plutôt qu'au restaurant : 50 € économisés.<br>
+      <b>2.</b> Chaque nuit en bivouac libre : 28 €.<br>
+      <b>3.</b> Le grand plein de Flensburg : 150 à 200 € sur la semaine norvégienne.<br>
+      <b>4.</b> Le déjeuner plutôt que le dîner : le plat du jour coûte le tiers.</div></div>`;
+}
+function setDep(n,v){const d=S.get('dep',{});if(v===''){delete d[n]}else{d[n]=+v}S.set('dep',d);render(true)}
+
+function vLex(){
+  const q=(S.get('lexQ','')||'').toLowerCase();
+  const rows=LEXIQUE.filter(l=>!q||l.join(' ').toLowerCase().includes(q)).map(l=>{
+    if(!l[1])return `<div class="lab" style="margin:16px 0 4px">${esc(l[0].replace(/—/g,'').trim())}</div>`;
+    return `<div class="card" style="padding:11px 13px;margin-bottom:7px">
+      <div style="font-weight:700;font-size:14.5px;margin-bottom:5px">${esc(l[0])}</div>
+      <div style="font-size:13.5px;line-height:1.6">
+        <span style="color:#7d8a90">NO</span> ${esc(l[1])}<br>
+        <span style="color:#7d8a90">SE</span> ${esc(l[2])}<br>
+        <span style="color:#7d8a90">DK</span> ${esc(l[3])}</div></div>`}).join('');
+  return `<input type="text" placeholder="Chercher un mot…" value="${esc(S.get('lexQ',''))}"
+      oninput="S.set('lexQ',this.value);render(true);const i=document.querySelector('input[type=text]');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+    <div class="sp"></div>${rows||'<div class="muted center" style="padding:30px">Aucun résultat.</div>'}
+    <div class="card flat"><div class="lab">Le seul mot indispensable</div>
+      <div style="font-size:15px"><b>takk · tack · tak</b> — merci. Il se dit pour tout : merci,
+      s'il vous plaît, pardon, au revoir. Un voyage entier tient dessus.</div></div>`;
+}
+
+function vNoms(){
+  return `<div class="card flat"><div class="lab">Lire une carte du Nord</div>
+    <div style="font-size:14.5px">Les noms scandinaves ne sont pas arbitraires : ce sont des descriptions.
+    <i>fjord</i> bras de mer · <i>foss</i> chute · <i>dal</i> vallée · <i>vatn</i> lac · <i>øy</i> île ·
+    <i>nes</i> cap · <i>berg</i> mont · <i>fjell</i> haut plateau · <i>by</i> ville · <i>havn</i> port ·
+    <i>borg</i> forteresse · <i>bre</i> glacier · <i>juv</i> gorge · <i>veg</i> route.</div></div>
+    ${NOMS.map(n=>`<div class="card" style="padding:12px 13px;margin-bottom:8px">
+      <div style="font-weight:700;font-size:15px">${esc(n[0])}</div>
+      <div style="font-size:14px;color:#4c5a60;margin-top:3px">${esc(n[1])}</div></div>`).join('')}`;
+}
+
+function vSos(){
+  const nums=URGENCES.numeros.map(u=>`<a class="sos ${u.p?'':'alt'}" href="tel:${u.n}">
+      <div class="n">${u.n}</div><div class="t">${esc(u.t)}</div><div class="d">${esc(u.d)}</div></a>`).join('');
+  const dire=URGENCES.quoiDire.map((d,i)=>`<div style="display:flex;gap:10px;padding:8px 0;border-top:${i?'1px solid #EFE9DE':'0'}">
+      <b style="color:var(--falun)">${i+1}</b><div style="font-size:14.5px">${esc(d)}</div></div>`).join('');
+  const fiches=URGENCES.fiches.map(f=>`<div class="card"><div class="lab">${esc(f.t)}</div>
+      <div style="font-size:14.5px;line-height:1.55">${esc(f.d)}</div></div>`).join('');
+  const jr=URGENCES.joursRisque.map(j=>`<div style="padding:9px 0;border-top:1px solid #EFE9DE">
+      <b style="font-size:14.5px">${esc(j.j)}</b><div class="muted" style="font-size:14px">${esc(j.d)}</div></div>`).join('');
+  return `${nums}
+    <div class="card"><div class="lab">Ce qu'il faut dire, dans cet ordre</div>${dire}</div>
+    <div class="card flat"><div class="lab">Sans réseau</div>
+      <div style="font-size:14.5px">Trois zones sans couverture : le plateau de la Snøvegen (10 août),
+      les abords du lac Femund (13 août), certaines vallées du Sognefjord.
+      Le <b>112 par SMS</b> passe parfois là où l'appel ne passe pas — inscription préalable gratuite.</div></div>
+    ${fiches}
+    <div class="card"><div class="lab">Les trois journées à surveiller</div>${jr}</div>`;
+}
+
+/* ══════════ routeur ══════════ */
+const TITRES={today:['Aujourd’hui','Cap sur les fjords'],days:['Les vingt étapes','Le voyage'],
+  food:['La cuisine de Rouky','30 recettes sans viande'],tools:['Outils','Listes, budget, lexique'],
+  sos:['Urgences','À lire avant de partir']};
+
+function render(keep){
+  const sy=window.scrollY;
+  const h=(location.hash||'#/today').slice(2).split('/');
+  const [v,arg]=h;
+  const app=$('#app'); let html='', titre='Rouky', sub='Cap sur les fjords', tab=v, back=false;
+  switch(v){
+    case 'days': html=vDays(); [titre,sub]=TITRES.days; break;
+    case 'day': {const j=JOURS[+arg-1]; if(!j){location.hash='#/days';return}
+      html=vJour(j); titre='Jour '+j.n; sub=j.jour; tab='days'; back=true; break}
+    case 'food': html=vFood(); [titre,sub]=TITRES.food; break;
+    case 'recipe': {const r=RECETTES.find(x=>x.n===+arg); html=vRecipe(+arg);
+      titre='Recette '+arg; sub=r?r.cat:''; tab='food'; back=true; break}
+    case 'tools': html=vTools(); [titre,sub]=TITRES.tools; break;
+    case 'list': html=vList(arg); titre=(LISTES[arg]||{}).titre||'Liste'; sub='Checklist'; tab='tools'; back=true; break;
+    case 'budget': html=vBudget(); titre='Budget'; sub='Prévu et dépensé'; tab='tools'; back=true; break;
+    case 'lex': html=vLex(); titre='Lexique'; sub='NO · SE · DK'; tab='tools'; back=true; break;
+    case 'noms': html=vNoms(); titre='Noms de lieux'; sub='Lire une carte'; tab='tools'; back=true; break;
+    case 'sos': html=vSos(); [titre,sub]=TITRES.sos; break;
+    default: {const c=jourActuel(); html=vToday();
+      titre=c.avant?'Avant le départ':(c.apres?'Le voyage':'Aujourd’hui');
+      sub=c.avant||c.apres?'Cap sur les fjords':JOURS[c.n-1].jour; tab='today'}
+  }
+  app.innerHTML=html;
+  $('#htitle').textContent=titre; $('#hsub').textContent=sub;
+  $('#back').style.display=back?'block':'none';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab));
+  window.scrollTo(0, keep?sy:0);
+}
+$('#back').onclick=()=>history.back();
+window.addEventListener('hashchange',render);
+render();
+
+/* ══════════ hors ligne ══════════ */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
